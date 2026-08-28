@@ -1,0 +1,17 @@
+target/
+*.class
+
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+.DS_Store
+
+*.log
+
+.env
+settings.xml
+

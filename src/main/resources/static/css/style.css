@@ -1,0 +1,174 @@
+:root {
+    --brand-start: #6a11cb;
+    --brand-end: #2575fc;
+    --surface: #ffffff;
+    --bg: #f4f6fb;
+    --text-muted: #6b7280;
+}
+
+body {
+    background: var(--bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.app-navbar {
+    background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+    padding: 1rem 0;
+    box-shadow: 0 4px 16px rgba(37, 117, 252, 0.25);
+}
+
+.app-navbar .navbar-brand {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+}
+
+.nav-link-light {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.nav-link-light:hover {
+    color: #fff;
+}
+
+.stat-card {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid #eef0f4;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.04);
+    padding: 1.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1f2937;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.course-bar-track {
+    background: #f1f2f7;
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.course-bar-fill {
+    background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+    height: 100%;
+    border-radius: 999px;
+}
+
+.page-heading {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1f2937;
+}
+
+.page-subtext {
+    color: var(--text-muted);
+}
+
+.card-surface {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid #eef0f4;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.04);
+}
+
+.student-table thead {
+    background: #f8f9fc;
+}
+
+.student-table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 1px solid #eef0f4;
+    padding: 0.9rem 1rem;
+}
+
+.student-table td {
+    padding: 0.9rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f2f3f7;
+}
+
+.student-table tr:last-child td {
+    border-bottom: none;
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.course-badge {
+    background: #eef2ff;
+    color: #4338ca;
+    font-weight: 600;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.btn-brand {
+    background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-brand:hover {
+    color: #fff;
+    filter: brightness(1.05);
+}
+
+.empty-state {
+    padding: 4rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    color: #c7d2fe;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+.form-card {
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.action-icon-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
