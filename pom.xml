@@ -20,17 +20,17 @@
     <properties>
         <java.version>1.8</java.version>
     </properties>
-    <!-- <distributionManagement>
+    <distributionManagement>
     <repository>
         <id>jfrog-releases</id>
-        <url>http://test.aws365.shop:8082/artifactory/libs-release</url>
+        <url>https://artifact.aws365.shop/artifactory/libs-release</url>
     </repository>
 
     <snapshotRepository>
         <id>jfrog-snapshots</id>
-        <url>http://test.aws365.shop:8082/artifactory/libs-release</url>
+        <url>https://artifact.aws365.shop/artifactory/libs-release</url>
     </snapshotRepository>
-</distributionManagement> -->
+</distributionManagement>
 
     <dependencies>
         <dependency>

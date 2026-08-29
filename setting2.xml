@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings
+    xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+    <servers>
+
+        <server>
+            <id>central</id>
+            <username>admin</username>
+            <password>India@156789</password>
+        </server>
+
+        <server>
+            <id>snapshots</id>
+            <username>admin</username>
+            <password>India@156789</password>
+        </server>
+
+        <server>
+            <id>jfrog-releases</id>
+            <username>admin</username>
+            <password>India@156789</password>
+        </server>
+
+    </servers>
+
+    <profiles>
+        <profile>
+
+            <repositories>
+
+                <repository>
+                    <id>central</id>
+                    <name>libs-release</name>
+                    <url>https://artifact.aws365.shop/artifactory/libs-release</url>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+
+                <repository>
+                    <id>snapshots</id>
+                    <name>libs-snapshot</name>
+                    <url>https://artifact.aws365.shop/artifactory/libs-snapshot</url>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+
+            </repositories>
+
+            <pluginRepositories>
+
+                <pluginRepository>
+                    <id>central</id>
+                    <name>libs-release</name>
+                    <url>https://artifact.aws365.shop/artifactory/libs-release</url>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </pluginRepository>
+
+                <pluginRepository>
+                    <id>snapshots</id>
+                    <name>libs-snapshot</name>
+                    <url>https://artifact.aws365.shop/artifactory/libs-snapshot</url>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </pluginRepository>
+
+            </pluginRepositories>
+
+            <id>artifactory</id>
+
+        </profile>
+    </profiles>
+
+    <activeProfiles>
+        <activeProfile>artifactory</activeProfile>
+    </activeProfiles>
+
+</settings>
