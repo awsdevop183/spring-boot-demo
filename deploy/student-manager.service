@@ -1,10 +1,9 @@
 [Unit]
 Description=Student Manager Spring Boot App
-After=network.target mysql.service
+After=network.target
 
 [Service]
 User=ubuntu
-EnvironmentFile=/opt/student-manager/.env
 ExecStart=/usr/bin/java -jar /opt/student-manager/student-manager.jar
 SuccessExitStatus=143
 Restart=on-failure
