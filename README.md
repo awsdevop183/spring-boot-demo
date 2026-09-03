@@ -18,9 +18,18 @@ src/main/java/.../service         Business logic
 src/main/java/.../controller      MVC controllers (Thymeleaf views)
 src/main/resources/templates      HTML views
 src/main/resources/application.properties   Config (reads DB creds from env vars)
-deploy/student-manager.service    systemd unit for running on EC2
+deploy/student-manager.service    systemd unit for running on EC2 without Docker
 docker-compose.yml                Local MySQL for development only
+Dockerfile                        Builds the app image (see section 4)
 ```
+
+The app is resilient to the database not being up yet: it starts either
+way, DB-backed pages show a "waiting for the database" screen instead of
+an error until it connects, and it connects automatically in the
+background the moment the database becomes reachable — no restart
+needed. This matters most for the Docker deployment below, where the app
+and database are separate containers that don't start in any guaranteed
+order.
 
 ## 1. Run it locally
 
@@ -95,8 +104,8 @@ sudo mysql -u root
 
 ```sql
 CREATE DATABASE student_manager;
-CREATE USER 'student_app'@'localhost' IDENTIFIED BY 'change-me';
-GRANT ALL PRIVILEGES ON student_manager.* TO 'student_app'@'localhost';
+CREATE USER 'student_app'@'%' IDENTIFIED BY 'change-me';
+GRANT ALL PRIVILEGES ON student_manager.* TO 'student_app'@'%';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -202,6 +211,130 @@ lessons:
   production pattern — app server and database on separate, independently
   scalable machines.
 
+## 4. Deploy to EC2 using Docker (alternative to sections 2-3)
+
+This runs the app and MySQL as two separate containers on one EC2
+instance, each started and managed individually with plain `docker run`
+(no `docker-compose` needed for this — that file in the repo is for
+local dev convenience only). Skip sections 2-3 entirely if you're using
+this path.
+
+### 4.1 Launch the instance
+
+Same as section 3.1 (Ubuntu Server 24.04 LTS, security group open on 22
+and 8080).
+
+### 4.2 Install Docker
+
+```bash
+ssh -i your-key.pem ubuntu@<EC2_PUBLIC_IP>
+```
+
+On the instance:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker ubuntu
+```
+
+Log out and back in (`exit`, then `ssh` again) for the group change to
+take effect, so you don't need `sudo` before every `docker` command.
+
+### 4.3 Get the code and build the image
+
+```bash
+git clone <your-repo-url>
+cd student-manager
+docker build -t student-manager:latest .
+```
+
+This uses the `Dockerfile` in the repo root: a multi-stage build that
+compiles the jar with Maven in one throwaway layer, then copies just the
+jar into a slim JRE image. Takes a couple minutes the first time.
+
+### 4.4 Create a shared network
+
+Container names only resolve as hostnames for other containers **on the
+same Docker network** — this is the exact thing to know if you've hit a
+`mydb`/hostname-not-found style error running containers separately
+before:
+
+```bash
+docker network create student-manager-net
+```
+
+### 4.5 Run the database container
+
+```bash
+docker run -d \
+  --name mydb \
+  --network student-manager-net \
+  -e MYSQL_ROOT_PASSWORD=root \
+  -e MYSQL_DATABASE=students \
+  -e MYSQL_USER=student_app \
+  -e MYSQL_PASSWORD=change-me \
+  -p 3306:3306 \
+  mysql:8.0
+```
+
+Use a real password for `MYSQL_PASSWORD`, not `change-me`. MySQL takes
+15-30 seconds to finish initializing on first boot — that's fine, see
+4.7.
+
+### 4.6 Run the app container
+
+```bash
+docker run -d \
+  --name student-manager-app \
+  --network student-manager-net \
+  -e DB_HOST=mydb \
+  -e DB_PORT=3306 \
+  -e DB_NAME=students \
+  -e DB_USERNAME=student_app \
+  -e DB_PASSWORD=change-me \
+  -p 8080:8080 \
+  student-manager:latest
+```
+
+`DB_HOST=mydb` is the database container's `--name` from 4.5 - Docker's
+built-in DNS resolves it to that container's IP, but only because both
+containers are on `student-manager-net`.
+
+### 4.7 Watch it self-heal
+
+Since these are two independent containers, order isn't guaranteed - the
+app container might well start before MySQL has finished initializing.
+That's the resilience behavior mentioned at the top of this README in
+action: visit `http://<EC2_PUBLIC_IP>:8080` right after step 4.6 and
+you'll likely see "Waiting for the database..." for a few seconds, then
+it flips over to the real UI on its own once MySQL is ready - no restart,
+no re-run.
+
+```bash
+docker logs -f student-manager-app
+```
+
+You'll see periodic `Database not reachable yet... Retrying in 5s...`
+lines until `Database connected - schema is ready.` appears.
+
+### 4.8 Useful commands
+
+```bash
+docker ps                              # both containers running?
+docker logs -f student-manager-app     # app logs
+docker logs -f mydb                    # database logs
+docker restart student-manager-app     # restart just the app
+docker stop student-manager-app mydb   # stop both
+docker start student-manager-app mydb  # start both again
+```
+
+To redeploy after a code change: `git pull`, `docker build -t
+student-manager:latest .` again, then `docker stop student-manager-app
+&& docker rm student-manager-app` and re-run the `docker run` command
+from 4.6.
+
 ## Troubleshooting
 
 - **Can't reach the app in a browser**: check the security group allows
@@ -224,6 +357,7 @@ lessons:
     (`ls -l /opt/student-manager/.env`), with no typos in the variable
     names (`DB_USERNAME`, `DB_PASSWORD`, etc.).
   - After fixing `.env`, restart the service: `sudo systemctl restart student-manager`.
+- **`ERROR 2026 (HY000): TLS/SSL error: self-signed certificate in certificate chain`** when using the `mysql` CLI directly (e.g. `mysql -u student_app -p -h 127.0.0.1`): MySQL's self-generated cert is self-signed, and the client refuses to trust it. For a local test connection, skip SSL: add `--ssl-mode=DISABLED` to the command. This doesn't affect the app itself — `application.properties` already sets `useSSL=false` in the JDBC URL. Note this only happens over TCP (`-h 127.0.0.1`); a socket connection (`mysql -u ... -p` with no `-h`) never negotiates SSL at all.
 - **Changed the jar and want to redeploy**: `scp` the new jar over the
   old one at `/opt/student-manager/student-manager.jar`, then
   `sudo systemctl restart student-manager`.
